@@ -8,4 +8,6 @@ import (
 func main() {
 	ctx := context.Background()
 	testMinioFlow(ctx)
+	fmt.Println("===================================")
+	testOIDC(ctx)
 }
