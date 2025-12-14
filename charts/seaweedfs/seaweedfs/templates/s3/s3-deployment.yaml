@@ -145,6 +145,9 @@ spec:
               {{- end }}
               {{- if .Values.s3.enableAuth }}
               -config=/etc/sw/seaweedfs_s3_config \
+              {{- if .Values.s3.enableAdvancedIAM }}
+              -iam.config=/etc/sw/seaweedfs_s3_iam_config \
+              {{- end }}
               {{- end }}
               {{- if .Values.s3.auditLogConfig }}
               -auditLogConfig=/etc/sw/s3_auditLogConfig.json \

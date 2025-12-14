@@ -9,7 +9,7 @@ global:
   imagePullPolicy: IfNotPresent
   imagePullSecrets: ""
   restartPolicy: Always
-  loggingLevel: 1
+  loggingLevel: 4
   enableSecurity: false
   masterServer: null
   securityConfig:
@@ -894,6 +894,9 @@ s3:
   # set to the name of an existing kubernetes Secret with the s3 json config file
   # should have a secret key called seaweedfs_s3_config with an inline json config
   existingConfigSecret: seaweedfs-s3-config
+  # Setup advanced IAM features, if true, there should have a secret key called
+  # seaweedfs_s3_iam_config with an inline json
+  enableAdvancedIAM: true
   auditLogConfig: {}
 
   # Suffix of the host name, {bucket}.{domainName}
@@ -1094,7 +1097,7 @@ sftp:
     timeoutSeconds: 10
 
 admin:
-  enabled: false
+  enabled: true
   imageOverride: null
   restartPolicy: null
   replicas: 1
