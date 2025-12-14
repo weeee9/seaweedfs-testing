@@ -105,13 +105,24 @@ terminationGracePeriodSeconds: 60
 clusterDomain: cluster.local
 
 ## Overrides the default entrypoint of the Keycloak container
-command: []
+command:
+  - "/opt/keycloak/bin/kc.sh"
+  - "start"
+  - "--http-port=8080"
+  - "--hostname-strict=false"
 
 ## Overrides the default args for the Keycloak container
 args: []
 
 # Additional environment variables for Keycloak
-extraEnv: ""
+extraEnv: |
+  - name: KEYCLOAK_ADMIN
+    value: admin
+  - name: KEYCLOAK_ADMIN_PASSWORD
+    value: admin
+  - name: JAVA_OPTS_APPEND
+    value: >-
+      -Djgroups.dns.query={{ include "keycloak.fullname" . }}-headless
   # - name: KC_LOG_LEVEL
   #   value: DEBUG
 
@@ -192,7 +203,8 @@ startupProbe: |
   periodSeconds: 5
 
 # Pod resource requests and limits
-resources: {}
+resources:
+  {}
   # requests:
   #   cpu: "500m"
   #   memory: "1024Mi"
@@ -204,7 +216,8 @@ resources: {}
 extraVolumes: ""
 
 # Add volume claim templates to the StatefulSet, e. g. for dynamic provisioning
-volumeClaimTemplates: ""
+volumeClaimTemplates:
+  ""
   # - metadata:
   #     name: themes
   #   spec:
@@ -232,7 +245,8 @@ statefulsetAnnotations: {}
 statefulsetLabels: {}
 
 # Configuration for secrets that should be created
-secrets: {}
+secrets:
+  {}
   # mysecret:
   #   type: {}
   #   annotations: {}
@@ -288,18 +302,19 @@ ingress:
   # The Service port targeted by the Ingress
   servicePort: http
   # Ingress annotations
-  annotations: {}
+  annotations:
+    {}
     ## Resolve HTTP 502 error using ingress-nginx:
     ## See https://www.ibm.com/support/pages/502-error-ingress-keycloak-response
     # nginx.ingress.kubernetes.io/proxy-buffer-size: 128k
 
   # Additional Ingress labels
-  labels: {}
-   # List of rules for the Ingress
+  labels:
+    {}
+    # List of rules for the Ingress
   rules:
-    -
-      # Ingress host
-      host: '{{ .Release.Name }}.keycloak.example.com'
+    - # Ingress host
+      host: "{{ .Release.Name }}.keycloak.example.com"
       # Paths for the host
       paths:
         - path: '{{ tpl .Values.http.relativePath $ | trimSuffix "/" }}/'
@@ -322,9 +337,8 @@ ingress:
     # Additional Ingress labels for console path only
     labels: {}
     rules:
-      -
-        # Ingress host
-        host: '{{ .Release.Name }}.keycloak.example.com'
+      - # Ingress host
+        host: "{{ .Release.Name }}.keycloak.example.com"
         # Paths for the host
         paths:
           - path: '{{ tpl .Values.http.relativePath $ | trimSuffix "/" }}/admin'
@@ -462,7 +476,7 @@ serviceMonitor:
   # The path at which metrics are served
   path: '{{ tpl .Values.http.relativePath $ | trimSuffix "/" }}/metrics'
   # The Service port at which metrics are served
-  port: '{{ .Values.http.internalPort }}'
+  port: "{{ .Values.http.internalPort }}"
 
 extraServiceMonitor:
   # If `true`, a ServiceMonitor resource for the prometheus-operator is created
@@ -486,7 +500,7 @@ extraServiceMonitor:
   # The path at which metrics are served
   path: '{{ tpl .Values.http.relativePath $ | trimSuffix "/" }}/metrics'
   # The Service port at which metrics are served
-  port: '{{ .Values.http.internalPort }}'
+  port: "{{ .Values.http.internalPort }}"
 
 prometheusRule:
   # If `true`, a PrometheusRule resource for the prometheus-operator is created
